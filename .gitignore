@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Env / secrets
+.env
+.env.local
+
+# Test / coverage
+coverage/
+playwright-report/
+test-results/
+
+# Logs & OS
+*.log
+.DS_Store
+
+# Editors
+.idea/
+*.swp

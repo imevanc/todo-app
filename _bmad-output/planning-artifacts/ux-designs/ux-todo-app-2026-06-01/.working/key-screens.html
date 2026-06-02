@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>todo-app — Key Screens</title>
+<style>
+  /* ===== Tokens from DESIGN.md ===== */
+  :root{
+    --bg:#FAFAF9; --surface:#FFFFFF; --border:#E7E5E4; --text:#1C1917;
+    --muted:#78716C; --accent:#4F46E5; --accent-hover:#4338CA; --accent-contrast:#FFFFFF;
+    --success:#16A34A; --overdue:#DC2626;
+    --r-sm:6px; --r-md:8px; --r-lg:12px; --r-full:9999px;
+    --font:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;
+  }
+  .dark{
+    --bg:#1C1917; --surface:#292524; --border:#44403C; --text:#FAFAF9;
+    --muted:#A8A29E; --accent:#818CF8; --accent-hover:#A5B4FC; --accent-contrast:#1C1917;
+    --success:#4ADE80; --overdue:#F87171;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--font);background:#E7E5E4;color:#1C1917;padding:32px 16px;line-height:1.5;}
+  h1.page{font-size:1.1rem;font-weight:600;text-align:center;color:#57534E;margin:0 0 4px;}
+  p.sub{text-align:center;color:#78716C;font-size:.8rem;margin:0 0 32px;}
+  .gallery{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;}
+  .frame{width:380px;}
+  .label{font-size:.75rem;font-weight:600;color:#57534E;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px 4px;}
+  .device{background:var(--bg);border:1px solid var(--border);border-radius:18px;padding:16px;min-height:540px;
+           box-shadow:0 6px 24px rgba(28,25,23,.08);position:relative;overflow:hidden;color:var(--text);}
+
+  /* header */
+  .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding:4px 4px 0;}
+  .brand{font-weight:600;font-size:1rem;}
+  .hdr-actions{display:flex;gap:10px;color:var(--muted);font-size:.95rem;}
+  .icon-btn{cursor:pointer;border:none;background:none;color:var(--muted);font-size:1rem;padding:4px;border-radius:var(--r-sm);}
+
+  /* add input */
+  .add{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);
+       border-radius:var(--r-sm);padding:12px 14px;margin-bottom:16px;}
+  .add .plus{color:var(--accent);font-weight:600;font-size:1.1rem;}
+  .add input{border:none;background:none;outline:none;flex:1;font-family:var(--font);font-size:1rem;color:var(--text);}
+  .add input::placeholder{color:var(--muted);}
+
+  /* task row */
+  .row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);
+       border-radius:var(--r-md);padding:12px 14px;margin-bottom:8px;min-height:44px;}
+  .check{width:22px;height:22px;border-radius:var(--r-full);border:2px solid var(--border);flex:none;
+         display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .check.done{background:var(--accent);border-color:var(--accent);}
+  .check.done::after{content:"✓";color:var(--accent-contrast);font-size:.8rem;font-weight:700;}
+  .title{flex:1;font-size:1rem;color:var(--text);}
+  .row.done .title{color:var(--muted);text-decoration:line-through;}
+  .chip{font-size:.875rem;color:var(--muted);background:rgba(120,113,108,.10);border-radius:var(--r-sm);
+        padding:3px 9px;white-space:nowrap;}
+  .chip.overdue{color:var(--overdue);background:rgba(220,38,38,.08);font-weight:500;}
+  .dark .chip.overdue{background:rgba(248,113,113,.12);}
+  .actions{color:var(--muted);font-size:.95rem;display:flex;gap:8px;opacity:.6;}
+
+  .group-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+               margin:18px 4px 8px;font-weight:600;}
+
+  /* empty state */
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+         height:460px;gap:10px;}
+  .empty h2{font-size:1.5rem;font-weight:600;margin:0;color:var(--text);}
+  .empty p{color:var(--muted);margin:0 0 12px;}
+  .btn{background:var(--accent);color:var(--accent-contrast);border:none;border-radius:var(--r-md);
+       padding:11px 18px;font-size:1rem;font-weight:500;font-family:var(--font);cursor:pointer;}
+  .btn.secondary{background:none;color:var(--text);border:1px solid var(--border);}
+  .btn.danger{background:var(--overdue);color:#fff;}
+
+  /* dialog */
+  .scrim{position:absolute;inset:0;background:rgba(28,25,23,.45);display:flex;align-items:center;
+         justify-content:center;border-radius:18px;}
+  .dialog{background:var(--surface);border-radius:var(--r-lg);padding:22px;width:300px;
+          box-shadow:0 12px 40px rgba(0,0,0,.25);}
+  .dialog h3{margin:0 0 6px;font-size:1.05rem;color:var(--text);}
+  .dialog p{margin:0 0 18px;color:var(--muted);font-size:.9rem;}
+  .dialog .btns{display:flex;gap:10px;justify-content:flex-end;}
+
+  /* toast */
+  .toast{position:absolute;left:16px;right:16px;bottom:16px;background:var(--surface);border:1px solid var(--border);
+         border-radius:var(--r-md);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;
+         box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:.9rem;color:var(--text);}
+  .toast .x{color:var(--muted);cursor:pointer;}
+
+  /* auth */
+  .auth{display:flex;flex-direction:column;height:460px;justify-content:center;gap:14px;padding:0 8px;}
+  .auth h2{font-size:1.5rem;font-weight:600;margin:0 0 6px;text-align:center;color:var(--text);}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:.8rem;color:var(--muted);}
+  .field input{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-sm);
+               padding:11px 12px;font-family:var(--font);font-size:1rem;color:var(--text);}
+  .auth .btn{margin-top:6px;}
+  .auth .alt{text-align:center;font-size:.85rem;color:var(--muted);}
+  .auth .alt a{color:var(--accent);text-decoration:none;}
+  .focus-ring{outline:2px solid var(--accent);outline-offset:2px;}
+</style>
+</head>
+<body>
+<h1 class="page">todo-app — Key Screens</h1>
+<p class="sub">Rendered from DESIGN.md tokens · calm / minimal / focused · color communicates state, not decoration</p>
+
+<div class="gallery">
+
+  <!-- 1. LIST (light, populated) -->
+  <div class="frame">
+    <p class="label">List · populated (light)</p>
+    <div class="device">
+      <div class="hdr">
+        <span class="brand">todo</span>
+        <div class="hdr-actions"><button class="icon-btn" title="Theme">◐</button><button class="icon-btn" title="Log out">⏻</button></div>
+      </div>
+      <div class="add"><span class="plus">+</span><input value="" placeholder="Add a task…"></div>
+
+      <div class="row">
+        <div class="check"></div><div class="title">Call the dentist</div>
+        <span class="chip overdue">Mon, was due</span>
+      </div>
+      <div class="row">
+        <div class="check"></div><div class="title">Renew passport</div>
+        <span class="chip overdue">Yesterday</span>
+      </div>
+      <div class="row">
+        <div class="check"></div><div class="title">Submit expense report</div>
+        <span class="chip">Today</span>
+      </div>
+      <div class="row">
+        <div class="check"></div><div class="title">Book flights for trip</div>
+        <span class="chip">Fri 6 Jun</span>
+      </div>
+      <div class="row">
+        <div class="check"></div><div class="title">Read that article</div>
+        <span class="chip" style="opacity:.55">No date</span>
+      </div>
+
+      <div class="group-label">Completed</div>
+      <div class="row done">
+        <div class="check done"></div><div class="title">Buy groceries</div>
+      </div>
+      <div class="row done">
+        <div class="check done"></div><div class="title">Reply to Sam</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. EMPTY STATE -->
+  <div class="frame">
+    <p class="label">Empty · first run</p>
+    <div class="device">
+      <div class="hdr">
+        <span class="brand">todo</span>
+        <div class="hdr-actions"><button class="icon-btn">◐</button><button class="icon-btn">⏻</button></div>
+      </div>
+      <div class="empty">
+        <div style="font-size:2.2rem">🗒️</div>
+        <h2>Nothing here yet.</h2>
+        <p>Add your first task and give it a deadline.</p>
+        <button class="btn">+ Add your first task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. DELETE CONFIRM -->
+  <div class="frame">
+    <p class="label">Delete · confirm dialog</p>
+    <div class="device">
+      <div class="hdr"><span class="brand">todo</span><div class="hdr-actions"><button class="icon-btn">◐</button><button class="icon-btn">⏻</button></div></div>
+      <div class="add"><span class="plus">+</span><input placeholder="Add a task…"></div>
+      <div class="row"><div class="check"></div><div class="title">Renew passport</div><span class="chip overdue">Yesterday</span></div>
+      <div class="row" style="opacity:.5"><div class="check"></div><div class="title">Submit expense report</div><span class="chip">Today</span></div>
+      <div class="scrim">
+        <div class="dialog">
+          <h3>Delete this task?</h3>
+          <p>This can't be undone.</p>
+          <div class="btns">
+            <button class="btn secondary">Cancel</button>
+            <button class="btn danger">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ERROR TOAST -->
+  <div class="frame">
+    <p class="label">Error · save failed (input retained)</p>
+    <div class="device">
+      <div class="hdr"><span class="brand">todo</span><div class="hdr-actions"><button class="icon-btn">◐</button><button class="icon-btn">⏻</button></div></div>
+      <div class="add focus-ring"><span class="plus">+</span><input value="Call the dentist about Friday" style="color:var(--text)"></div>
+      <div class="row"><div class="check"></div><div class="title">Renew passport</div><span class="chip overdue">Yesterday</span></div>
+      <div class="row"><div class="check"></div><div class="title">Book flights for trip</div><span class="chip">Fri 6 Jun</span></div>
+      <div class="toast"><span>Couldn't save — try again.</span><span class="x">✕</span></div>
+    </div>
+  </div>
+
+  <!-- 5. LIST (dark) -->
+  <div class="frame">
+    <p class="label">List · populated (dark)</p>
+    <div class="device dark">
+      <div class="hdr">
+        <span class="brand">todo</span>
+        <div class="hdr-actions"><button class="icon-btn">◐</button><button class="icon-btn">⏻</button></div>
+      </div>
+      <div class="add"><span class="plus">+</span><input placeholder="Add a task…"></div>
+      <div class="row"><div class="check"></div><div class="title">Call the dentist</div><span class="chip overdue">Mon, was due</span></div>
+      <div class="row"><div class="check"></div><div class="title">Submit expense report</div><span class="chip">Today</span></div>
+      <div class="row"><div class="check"></div><div class="title">Book flights for trip</div><span class="chip">Fri 6 Jun</span></div>
+      <div class="row"><div class="check"></div><div class="title">Read that article</div><span class="chip" style="opacity:.55">No date</span></div>
+      <div class="group-label">Completed</div>
+      <div class="row done"><div class="check done"></div><div class="title">Buy groceries</div></div>
+    </div>
+  </div>
+
+  <!-- 6. LOGIN -->
+  <div class="frame">
+    <p class="label">Login</p>
+    <div class="device">
+      <div class="auth">
+        <h2>Welcome back</h2>
+        <div class="field"><label>Email</label><input value="sam@example.com"></div>
+        <div class="field"><label>Password</label><input type="password" value="••••••••"></div>
+        <button class="btn">Log in</button>
+        <p class="alt">No account? <a href="#">Create one</a></p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
